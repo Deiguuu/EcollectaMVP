@@ -1,35 +1,69 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
+import React, { useState } from 'react';
+import { View, StyleSheet } from 'react-native';
+import Navbar from '../../components/ui/Navbar'; // Asegúrate de que el Navbar esté importado correctamente.
+import Animated, { FadeIn, FadeOut, ZoomIn, ZoomOut } from 'react-native-reanimated';
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+// Importamos las pantallas
+import HomeScreen from './home';
+import MapScreen from './map';
+import SearchScreen from './SearchScreen';
+import TreedexScreen from './TreedexScreen'; // <-- Nueva pantalla
+import ProfileScreen from './ProfileScreen'; // <-- Asegúrate de que la pantalla de ProfileScreen esté importada
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export const TabContext = React.createContext<{
+  activeTab: string;
+  setActiveTab: (tab: string) => void;
+}>({
+  activeTab: 'home',
+  setActiveTab: () => { },
+});
+
+export default function Layout() {
+  const [activeTab, setActiveTab] = useState('home');
+
+  const renderScreen = () => {
+    switch (activeTab) {
+      case 'home':
+        return <HomeScreen />;
+      case 'scan':
+        return <MapScreen />;
+      case 'search':
+        return <SearchScreen />;
+      case 'treedex':
+        return <TreedexScreen />;
+      case 'profile':
+        return <ProfileScreen />; // Cambié a ProfileScreen aquí
+      default:
+        return <HomeScreen />;
+    }
+  };
 
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
-      />
-    </Tabs>
+    <TabContext.Provider value={{ activeTab, setActiveTab }}>
+      <View style={styles.container}>
+        <Animated.View
+          style={{ flex: 1 }}
+          entering={FadeIn.duration(400).springify()}
+          exiting={FadeOut.duration(300).springify()}
+        >
+          <Animated.View
+            style={{ flex: 1 }}
+            entering={ZoomIn.duration(400)}
+            exiting={ZoomOut.duration(300)}
+          >
+            {renderScreen()}  {/* Renderiza la pantalla según el tab activo */}
+          </Animated.View>
+        </Animated.View>
+
+        <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
+      </View>
+    </TabContext.Provider>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+});
